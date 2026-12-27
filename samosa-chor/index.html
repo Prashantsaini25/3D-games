@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Samosa Chor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8f1d2c">
+<link rel="stylesheet" href="css/style.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<main id="game" data-screen="loading">
+  <canvas id="view" role="img" aria-label="Golu running through the village"></canvas>
+
+  <div id="hud">
+    <div class="corner">
+      <button id="pauseBtn" class="round" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+      <div id="powers"></div>
+    </div>
+    <div class="score" aria-hidden="true">
+      <div class="points"><b id="score">0</b><i id="times">×2</i></div>
+      <div class="snacks">
+        <span><img data-icon="samosa" alt="Samosas"><b id="samosas">0</b></span>
+        <span><img data-icon="kachori" alt="Kachoris"><b id="kachoris">0</b></span>
+      </div>
+    </div>
+    <div id="hint" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><path id="hintArrow" d=""/></svg><p id="hintText"></p></div>
+    <div id="shout" aria-live="polite"></div>
+  </div>
+
+  <section id="menu" class="screen">
+    <header class="title">
+      <svg viewBox="-60 0 840 200" role="img" aria-label="Samosa Chor">
+        <g class="logo"><text x="360" y="140" text-anchor="middle" class="under">Samosa Chor</text><text x="360" y="132" text-anchor="middle" class="over">Samosa Chor</text></g>
+      </svg>
+      <p lang="hi">भाग गोलू, भाग!</p>
+    </header>
+    <div class="launch">
+      <button id="playBtn" class="big" type="button">Play</button>
+      <ul class="keys">
+        <li class="swipe">Swipe:</li>
+        <li><span class="k"><svg viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></svg><svg viewBox="0 0 24 24"><path d="M9.5 5 16 12l-6.5 7"/></svg></span>Change lane</li>
+        <li><span class="k"><svg viewBox="0 0 24 24"><path d="M5 14.5 12 8l7 6.5"/></svg></span>Jump</li>
+        <li><span class="k"><svg viewBox="0 0 24 24"><path d="M5 9.5 12 16l7-6.5"/></svg></span>Roll</li>
+        <li><span class="k plain"><img data-icon="jalebi" alt="Jalebi:"></span>Magnet</li>
+        <li><span class="k plain"><img data-icon="laddu" alt="Laddu:"></span>Big jump</li>
+      </ul>
+      <p id="bestLine"></p>
+    </div>
+  </section>
+
+  <section id="pause" class="screen dim">
+    <div class="stall">
+      <h2>Paused</h2>
+      <div class="row"><button id="resumeBtn" class="big" type="button">Keep running</button><button id="quitBtn" class="small" type="button">Start over</button></div>
+    </div>
+  </section>
+
+  <section id="over" class="screen dim">
+    <div class="stall">
+      <h2><span lang="hi">पकड़ा गया!</span> Caught!</h2>
+      <p id="cause"></p>
+      <p class="total"><b id="finalScore">0</b><span id="finalBest"></span></p>
+      <dl>
+        <div><dt><img data-icon="samosa" alt="">Samosas</dt><dd id="finalSamosa">0</dd></div>
+        <div><dt><img data-icon="kachori" alt="">Kachoris</dt><dd id="finalKachori">0</dd></div>
+        <div><dt>Distance</dt><dd id="finalDistance">0 m</dd></div>
+      </dl>
+      <div class="row"><button id="againBtn" class="big" type="button">Run again</button></div>
+    </div>
+  </section>
+
+  <button id="soundBtn" class="round" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="waves" d="M15 8.6c1.9 1.7 1.9 5.1 0 6.8M17.4 6c3.4 3 3.4 9 0 12"/><path class="mute" d="m15.2 9.4 5 5.2m0-5.2-5 5.2"/></svg></button>
+
+  <section id="loading" class="screen">
+    <h1>Samosa Chor</h1>
+    <p id="loadText">Heating the kadhai</p>
+    <div class="bar"><i id="loadBar"></i></div>
+  </section>
+</main>
+
+<script src="js/lib/three.min.js"></script>
+<script src="js/config.js"></script>
+<script>
+  if (!window.THREE) document.getElementById('loadText').textContent = 'The 3D engine could not be downloaded. Check your internet connection, then reload this page.';
+</script>
+<script src="js/toolkit.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/food.js"></script>
+<script src="js/people.js"></script>
+<script src="js/props.js"></script>
+<script src="js/village.js"></script>
+<script src="js/world.js"></script>
+<script src="js/track.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/poki.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

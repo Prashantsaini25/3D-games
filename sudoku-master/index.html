@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sudoku Master</title>
+<meta name="description" content="Easy, medium and hard Sudoku puzzles on a marble board with inlaid flowers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5a2318">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%237b3424'/%3E%3Cpath fill='%23f6f0e6' d='M4 4h7v7H4zm8.5 0h7v7h-7zM21 4h7v7h-7zM4 12.5h7v7H4zm17 0h7v7h-7zM4 21h7v7H4zm8.5 0h7v7h-7zM21 21h7v7h-7z'/%3E%3Cpath fill='%23ffc24a' d='M12.5 12.5h7v7h-7z'/%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<main id="game" data-screen="menu" data-deck="keys">
+  <canvas id="view" aria-hidden="true"></canvas>
+  <div id="veil" aria-hidden="true"></div>
+
+  <section id="menu" aria-labelledby="title">
+    <h1 id="title">Sudoku <span>Master</span></h1>
+    <div id="levels" role="group" aria-label="Levels">
+      <button type="button" data-level="easy"><svg viewBox="0 0 66 20" aria-hidden="true"><use href="#star"/></svg><b>Easy</b><span></span></button>
+      <button type="button" data-level="medium"><svg viewBox="0 0 66 20" aria-hidden="true"><use href="#star"/><use href="#star" x="22"/></svg><b>Medium</b><span></span></button>
+      <button type="button" data-level="hard"><svg viewBox="0 0 66 20" aria-hidden="true"><use href="#star"/><use href="#star" x="22"/><use href="#star" x="44"/></svg><b>Hard</b><span></span></button>
+    </div>
+    <div class="corner">
+      <button type="button" class="round" id="howButton" aria-label="How to play" title="How to play"><svg><use href="#i-help"/></svg></button>
+      <button type="button" class="round sound" aria-label="Sound" title="Sound"><svg><use href="#i-sound"/></svg></button>
+    </div>
+  </section>
+
+  <section id="play" aria-label="Game">
+    <header id="bar">
+      <button type="button" class="round" id="pauseButton" aria-label="Pause" title="Pause"><svg><use href="#i-pause"/></svg></button>
+      <p id="levelName"></p>
+      <p id="clock" role="timer" aria-label="Time">0:00</p>
+      <p id="faults"></p>
+    </header>
+    <div id="boardRoom"></div>
+    <div id="deck">
+      <p id="say" role="status"></p>
+      <div id="tools">
+        <button type="button" id="undo"><svg><use href="#i-undo"/></svg>Undo</button>
+        <button type="button" id="notes" aria-pressed="false"><svg><use href="#i-pencil"/></svg>Notes</button>
+        <button type="button" id="hint"><svg><use href="#i-lamp"/></svg>Hint</button>
+      </div>
+      <div id="padRoom"></div>
+    </div>
+    <section id="card" aria-live="polite" hidden>
+      <header><h2></h2><span></span><button type="button" class="round" id="cardClose" aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+      <p></p>
+      <div class="row"><button type="button" id="cardBack" class="line">Back</button><button type="button" id="cardNext" class="solid"></button></div>
+    </section>
+    <section id="done" aria-live="polite" hidden>
+      <h2>Solved!</h2>
+      <p id="doneTime"></p>
+      <p id="doneMore"></p>
+      <div class="row"><button type="button" id="doneNext" class="solid">Next puzzle</button><button type="button" id="doneMenu" class="line">Levels</button></div>
+    </section>
+  </section>
+
+  <div id="board" role="grid" aria-label="Sudoku board"></div>
+  <div id="pad" role="group" aria-label="Numbers"></div>
+
+  <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+    <div>
+      <div id="pausing">
+        <h2 id="pauseTitle">Paused</h2>
+        <button type="button" id="resume" class="solid">Resume</button>
+        <div class="row"><button type="button" id="another" class="line">New puzzle</button><button type="button" id="levelsButton" class="line">Levels</button></div>
+        <button type="button" id="allNotes" class="line">Write all notes for me</button>
+        <label class="switch"><span>Show mistakes</span><input type="checkbox" id="check" role="switch"></label>
+        <label class="switch"><span>Sound</span><input type="checkbox" id="soundSwitch" role="switch"></label>
+      </div>
+      <div id="help">
+        <h2 id="helpTitle">How to play</h2>
+        <h3>How to play</h3>
+        <p>Fill the empty squares. Every row, every column and every box of nine needs all the numbers from 1 to 9, each of them once.</p>
+        <ul class="touch">
+          <li>Tap a square, then a number.</li>
+          <li><b>Notes</b> writes small numbers, for what could fit.</li>
+          <li><b>Hint</b> shows the next step and tells you why.</li>
+        </ul>
+        <dl class="keys">
+          <div><dt>Arrow keys</dt><dd>Move to a square</dd></div>
+          <div><dt>1 to 9</dt><dd>Put in a number</dd></div>
+          <div><dt>Shift + 1 to 9</dt><dd>Write a note</dd></div>
+          <div><dt>Backspace</dt><dd>Erase</dd></div>
+          <div><dt>Z</dt><dd>Undo</dd></div>
+          <div><dt>N</dt><dd>Notes on or off</dd></div>
+          <div><dt>H</dt><dd>Hint</dd></div>
+          <div><dt>P</dt><dd>Pause</dd></div>
+          <div><dt>M</dt><dd>Sound on or off</dd></div>
+        </dl>
+        <button type="button" id="sheetClose" class="solid">Close</button>
+      </div>
+    </div>
+  </section>
+  <p id="told" class="unseen" role="status"></p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="star" fill="currentColor" d="M10 0l2.93 2.93h4.14v4.14L20 10l-2.93 2.93v4.14h-4.14L10 20l-2.93-2.93H2.93v-4.14L0 10l2.93-2.93V2.93h4.14z"/>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M8.2 8.6a3.9 3.9 0 1 1 5.9 3.4c-1.3.8-2.1 1.5-2.1 3M12 19v.1"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 5L4 9.5 8.5 14M4.5 9.5h9.2a5 5 0 0 1 0 10H9"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.3L16.2 4.5a1.8 1.8 0 0 1 2.6 0l.7.7a1.8 1.8 0 0 1 0 2.6L8.8 18.5zM14 6.8l3.2 3.2"/></symbol>
+  <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M3 13.5h18c-.6 3.6-3.8 6-9 6s-8.4-2.4-9-6zM15.5 13c-2-1.5-2.3-3.3-.9-5.3.6-.9.9-1.9.8-3.2 2.3 1.7 3.4 3.5 3.2 5.4-.1 1.3-.7 2.3-1.7 3.1"/></symbol>
+  <!-- filled, not drawn with lines: on the tilted keys Chrome makes lines thinner the sharper the screen is -->
+  <symbol id="i-erase" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8.5 4.4H19A2.6 2.6 0 0 1 21.6 7v10a2.6 2.6 0 0 1-2.6 2.6H8.5L1.5 12zM9.5 6.6l-5 5.4 5 5.4H19a.4.4 0 0 0 .4-.4V7a.4.4 0 0 0-.4-.4zM14 10.44l2.02-2.02 1.56 1.56L15.56 12l2.02 2.02-1.56 1.56L14 13.56l-2.02 2.02-1.56-1.56L12.44 12l-2.02-2.02 1.56-1.56z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+
+<script src="js/lib/three.min.js"></script>
+<script src="js/sudoku.js"></script>
+<script src="js/game.js"></script>
+<script src="js/digits.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

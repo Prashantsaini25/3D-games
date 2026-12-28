@@ -1,0 +1,179 @@
+@font-face { font-family: Vesper; font-weight: 900; font-display: swap; src: url(../fonts/vesper-libre-heavy.woff2) format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 500; font-display: swap; src: url(../fonts/mukta-medium.woff2) format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(../fonts/mukta-bold.woff2) format("woff2"); }
+:root {
+  --stone: #6d2c1e;
+  --deep: 38, 12, 8;
+  --cream: #fff2de;
+  --soft: #f0d3bb;
+  --marble: #f8f3ea;
+  --ink: #2a1510;
+  --amber: #ffc24a;
+  --line: rgba(255, 238, 214, .42);
+  --side: 20px;
+  color-scheme: dark;
+  font: 500 17px/1.35 Mukta, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+html, body { touch-action: manipulation; -webkit-touch-callout: none; }
+body { background: var(--stone); color: var(--cream); overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button { font: inherit; font-weight: 700; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+h1, h2, #levels b { font-family: Vesper, Georgia, serif; font-weight: 900; }
+svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#game { position: fixed; inset: 0; overflow: hidden; }
+#view, #veil { position: absolute; inset: 0; width: 100%; height: 100%; }
+#menu, #play, #sheet { position: absolute; inset: 0; padding: max(10px, env(safe-area-inset-top)) max(var(--side), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--side), env(safe-area-inset-left)); }
+#menu, #play, #veil, #board, #pad { transition: opacity .3s, visibility .3s; }
+#game:not([data-screen="menu"]) :is(#menu, #veil), #game[data-screen="menu"] :is(#play, #board, #pad) { opacity: 0; visibility: hidden; }
+
+.round { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
+.solid, .line { min-height: 50px; padding: 0 22px; border-radius: 8px; font-size: 18px; line-height: 1.15; }
+.solid { background: var(--marble); color: var(--ink); }
+.line { box-shadow: inset 0 0 0 1.5px var(--line); }
+:is(.solid, .line, .round):active, #tools button:active:not(:disabled) { transform: translateY(1px); }
+@media (hover: hover) {
+  .solid:hover { background: #fff; }
+  :is(.line, .round):hover, #tools button:not(:disabled):not([aria-pressed="true"]):hover, #levels button:hover { background: rgba(255, 238, 214, .11); }
+}
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+
+/* ---- The first screen ---- */
+#menu { display: flex; flex-direction: column; justify-content: space-between; --side: 22px; }
+#veil { background: linear-gradient(rgba(var(--deep), .74), rgba(var(--deep), 0) 34%), linear-gradient(to top, rgba(var(--deep), .92) 90px, rgba(var(--deep), .82) 230px, rgba(var(--deep), 0) 410px); }
+h1 { font-size: clamp(42px, 14.6vw, 84px); line-height: .92; letter-spacing: -.012em; padding-top: 14px; text-shadow: 0 2px 18px rgba(var(--deep), .5); }
+h1 span { display: block; }
+.corner { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); display: flex; }
+#levels { display: grid; }
+#levels button { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; text-align: left; min-height: 74px; border-top: 1.5px solid var(--line); }
+#levels svg { grid-area: 1 / 2; width: 60px; height: 18px; stroke: none; color: var(--amber); }
+#levels b { grid-area: 1 / 1; font-size: 31px; line-height: 1; padding-top: 13px; }
+#levels span { grid-area: 2 / 1 / 3 / 3; padding-bottom: 11px; font-size: 16px; line-height: 1.2; color: var(--soft); font-weight: 500; }
+
+/* ---- Playing. The script sets --board, the side of the square kept free for the board, and --key, the height of a number key. ---- */
+#play { --side: 12px; display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+#bar { display: flex; align-items: center; gap: 4px; height: var(--bar, 48px); font-size: 18px; line-height: 1; }
+#bar .round { margin-left: -8px; }
+#bar p { white-space: nowrap; }
+#levelName { font-weight: 700; }
+#clock { margin-left: 12px; font-variant-numeric: tabular-nums; }
+#faults { margin-left: auto; color: #ffc3b3; }
+#boardRoom { width: var(--board); height: var(--board); justify-self: center; margin-top: var(--drop, 0px); }
+#deck { grid-area: 3 / 1; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: var(--gap, 10px); }
+#say { align-self: center; justify-self: center; max-width: 24em; text-align: center; font-size: clamp(16px, 4.5vw, 19px); line-height: 1.25; text-wrap: balance; opacity: 0; transition: opacity .3s; }
+#say.on { opacity: 1; }
+#tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#tools button { height: var(--tool, 50px); display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line); }
+#tools button:disabled { opacity: .5; }
+#tools button[aria-pressed="true"] { background: var(--marble); color: var(--ink); box-shadow: none; }
+#padRoom { height: calc(2 * var(--key, 60px)); }
+#game:not([data-deck="keys"]) #deck, #game:is([data-deck="done"], [data-deck="none"]) #bar { visibility: hidden; }
+#game:not([data-deck="keys"]) #pad { opacity: 0; visibility: hidden; }
+
+/* The squares and the number keys are real buttons that lie exactly on the stones of the scene. */
+#board, #pad { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#board { width: 920px; height: 920px; }
+#board button { position: absolute; width: 100px; height: 100px; font-size: 0; }
+#board button:focus-visible { outline: 7px solid #d2410f; outline-offset: -6px; border-radius: 10px; }
+#pad { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); color: var(--ink); }
+#pad button { position: relative; display: grid; place-items: center; }
+#pad button:focus-visible { outline-offset: -5px; outline-color: #d2410f; border-radius: 8px; }
+#pad i { position: absolute; right: 9%; bottom: 8%; font-style: normal; font-size: clamp(11px, 3.3vw, 14px); line-height: 1; font-weight: 700; color: #66504a; }
+#pad b { display: none; }
+#pad svg { width: 46%; height: 46%; }
+
+/* What takes the place of the keys: a hint, or the end of the game */
+#card, #done { grid-area: 3 / 1; align-self: center; width: 100%; max-width: 440px; justify-self: center; }
+#card header { display: flex; align-items: center; gap: 10px; }
+#card h2 { font-size: 26px; line-height: 1.1; padding-top: 5px; }
+#card header span { color: var(--soft); white-space: nowrap; }
+#card header .round { margin-left: auto; margin-right: -10px; }
+#card > p { font-size: 18px; line-height: 1.34; padding: 6px 0 16px; min-height: 5.3em; text-wrap: pretty; }
+#card .line { flex: .55; }
+#done { text-align: center; }
+#done h2 { font-size: clamp(40px, 12vw, 58px); line-height: 1; padding-top: 6px; }
+#doneTime { font-size: 21px; font-weight: 700; }
+#doneMore { color: var(--soft); padding-bottom: 18px; white-space: pre-line; }
+
+/* ---- Pause, and how to play ---- */
+#game[data-sheet] :is(#menu, #play, #pad) { opacity: 0; visibility: hidden; }
+#sheet { background: rgba(var(--deep), .84); overflow: auto; display: flex; overscroll-behavior: contain; }
+#sheet > div { width: 100%; max-width: 400px; margin: auto; display: grid; gap: 22px; }
+#sheet h2 { font-size: 42px; line-height: 1; padding: 8px 0 14px; }
+#sheet h3 { font-size: 18px; }
+#sheet p, #sheet li, #sheet dl { color: var(--soft); }
+#pausing { display: grid; gap: 10px; }
+#help { display: grid; gap: 10px; align-content: start; }
+.switch { display: flex; justify-content: space-between; align-items: center; min-height: 40px; font-weight: 700; cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; width: 54px; height: 30px; margin: 0; border-radius: 15px; box-shadow: inset 0 0 0 1.5px var(--line); position: relative; cursor: pointer; transition: background .15s; }
+.switch input::after { content: ""; position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); transition: transform .15s; }
+.switch input:checked { background: var(--marble); }
+.switch input:checked::after { transform: translateX(24px); background: var(--stone); }
+#sheet ul { padding-left: 1.1em; display: grid; gap: 4px; }
+#sheet li b { color: var(--cream); }
+#sheet dl { display: grid; gap: 2px; }
+#sheet dl div { display: flex; justify-content: space-between; gap: 12px; }
+#sheet dt { font-weight: 700; color: var(--cream); }
+#sheet dd { margin: 0; }
+#sheet[data-for="how"] :is(#pausing, h3), #sheet[data-for="pause"] :is(#sheetClose, #helpTitle), #game[data-keys="no"] .keys, #game[data-keys="yes"] .touch { display: none; }
+
+/* ---- Wide screens: the board on the left, everything else beside it ---- */
+[data-shape="wide"] #menu { justify-content: center; gap: clamp(14px, 5vh, 52px); --side: clamp(18px, 5.5vw, 110px); }
+[data-shape="wide"] #menu > :not(.corner) { width: clamp(250px, 31vw, 440px); }
+[data-shape="wide"] #veil { background: linear-gradient(to right, rgba(var(--deep), .9) 12%, rgba(var(--deep), .66) 34%, rgba(var(--deep), 0) 56%); }
+[data-shape="wide"] h1 { font-size: clamp(38px, 7.2vw, 108px); padding-top: 0; }
+[data-shape="wide"] #levels button { min-height: clamp(56px, 11vh, 92px); }
+[data-shape="wide"] #levels button:last-child { border-bottom: 1.5px solid var(--line); }
+[data-shape="wide"] #levels b { font-size: clamp(25px, 4.4vh, 38px); padding-top: 1.4vh; }
+[data-shape="wide"] #levels span { padding-bottom: 1vh; }
+[data-shape="wide"] #play { grid-template: auto minmax(0, 1fr) / var(--board) minmax(0, var(--panel)); column-gap: var(--between); justify-content: center; align-content: center; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+[data-shape="wide"] #boardRoom { grid-area: 1 / 1 / 3 / 2; align-self: center; margin: 0; }
+[data-shape="wide"] #bar { grid-area: 1 / 2; margin-top: var(--air, 0px); }
+[data-shape="wide"] :is(#deck, #card, #done) { grid-area: 2 / 2; margin-bottom: var(--air, 0px); }
+[data-shape="wide"] #say { font-size: clamp(15px, 1.4vw, 19px); }
+[data-shape="wide"] #sheet[data-for="pause"] > div { max-width: 780px; grid-template-columns: 1fr 1fr; column-gap: clamp(28px, 7vw, 84px); }
+[data-shape="wide"] #sheet[data-for="pause"] #help { padding-top: 12px; }
+[data-shape="wide"] #pad i { font-size: clamp(11px, 1vw, 15px); }
+/* ---- Little room (the script decides): everything a bit tighter ---- */
+[data-size="small"] #card header .round { width: 38px; height: 38px; }
+[data-size="small"] #card h2 { font-size: 21px; padding-top: 3px; }
+[data-size="small"] #card > p { font-size: 16px; line-height: 1.26; padding: 1px 0 8px; min-height: 0; }
+[data-size="small"] :is(#card, #done) :is(.solid, .line) { min-height: 44px; font-size: 16.5px; padding: 0 12px; }
+[data-size="small"] #done h2 { font-size: 34px; padding-top: 2px; }
+[data-size="small"] #doneTime { font-size: 18px; }
+[data-size="small"] #doneMore { font-size: 16px; line-height: 1.2; padding-bottom: 9px; }
+[data-size="small"] #bar { font-size: 16.5px; }
+[data-size="small"] #clock { margin-left: 8px; }
+[data-size="small"] #tools button { font-size: 16px; gap: 5px; }
+[data-size="small"] #tools svg { width: 20px; height: 20px; }
+
+/* ---- Without 3D: the same buttons, drawn as a plain marble board ---- */
+[data-flat] { background: linear-gradient(#7b3424, #54200f); }
+[data-flat] #view { display: none; }
+[data-flat] #menu::before { content: ""; position: absolute; z-index: -1; left: 50%; top: calc(50% - 60px); width: min(66vw, 87vh - 318px); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(-9deg); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .4)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 110.2 110.2'%3E%3Cpath fill='%23f8f3ea' d='M-5-5h110.2v110.2H-5z'/%3E%3Cpath fill='%233d302b' d='M0 0h100.2v100.2H0z'/%3E%3Cpath stroke='%23f8f3ea' stroke-width='10' stroke-dasharray='10 .7 10 .7 10 2' d='M1 6h98.2M1 16.7h98.2M1 27.4h98.2M1 39.4h98.2M1 50.1h98.2M1 60.8h98.2M1 72.8h98.2M1 83.5h98.2M1 94.2h98.2'/%3E%3Cpath fill='%23ffc24a' d='M45.1 45.1h10v10h-10z'/%3E%3C/svg%3E"); }
+[data-flat][data-shape="wide"] #menu::before { left: 71%; top: 50%; width: min(40vw, 76vh); }
+[data-flat] #board { background: #3d302b; box-shadow: 0 0 0 26px var(--marble), 0 10px 70px 20px rgba(0, 0, 0, .4); }
+[data-flat] #board button { width: 97px; height: 97px; margin: 1.5px; background: var(--marble); font: 900 62px/104px Vesper, Georgia, serif; color: #17141b; }
+[data-flat] #board button[data-kind="mine"] { color: #1c48b4; }
+[data-flat] #board button[data-kind="wrong"] { color: #b3230f; text-decoration: underline; text-decoration-thickness: 6px; }
+[data-flat] #board button[data-tone="near"], [data-flat] #board button[data-tone="area"] { background: #dde5f2; }
+[data-flat] #board button[data-tone="same"] { background: #b3c9f5; }
+[data-flat] #board button[data-tone="pick"] { background: var(--amber); }
+[data-flat] #board button[data-tone="goal"] { background: #9fd3a6; }
+[data-flat] #board button[data-tone="bad"] { background: #ffc1b3; }
+[data-flat] #board small { position: absolute; width: 33px; text-align: center; font: 700 28px/33px Mukta, sans-serif; color: #55555f; }
+[data-flat] #board small[data-cut] { color: #b3230f; text-decoration: line-through; }
+[data-flat] #pad { gap: 6px; }
+[data-flat] #pad button { background: var(--marble); border-radius: 6px; }
+[data-flat] #pad b { display: block; font: 900 34px/1 Vesper, Georgia, serif; color: #1c48b4; padding-top: 6px; }
+[data-flat] #pad.small b { font-size: 21px; color: #55555f; }
+[data-flat] #pad button.gone b { opacity: .25; }
+
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }

@@ -1,0 +1,115 @@
+/* Traffic Racer. Signs look like the green signs over Indian highways, buttons like boards from a truck painter. */
+@font-face { font-family: Shrikhand; src: url(../fonts/shrikhand.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Rozha One"; src: url(../fonts/rozha-one.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Overpass; font-weight: 500 900; src: url(../fonts/overpass.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Mukta Signs"; font-weight: 700; src: url(../fonts/mukta-signs.woff2) format("woff2"); font-display: block; }
+
+:root { --ink: #17110f; --cream: #fff6df; --gold: #ffb81c; --red: #cf2318; --green: #0a5f3c; --blue: #0f3f9e; --up: env(safe-area-inset-top, 0px); --down: env(safe-area-inset-bottom, 0px); --west: env(safe-area-inset-left, 0px); --east: env(safe-area-inset-right, 0px); --gap: 14px; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--blue); }
+body { font: 600 16px/1.3 Overpass, "Mukta Signs", system-ui, sans-serif; color: var(--cream); font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#game { position: fixed; inset: 0; overflow: hidden; }
+#view, #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage { touch-action: none; }
+svg { width: 24px; height: 24px; fill: currentColor; display: block; pointer-events: none; }
+
+/* ---- Pieces that are used everywhere ---- */
+.sign { background: var(--green); color: #fff; border: 4px solid var(--green); border-radius: 12px; box-shadow: inset 0 0 0 2px #fff, 0 3px 14px rgba(23, 17, 15, .28); }
+.round { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: rgba(23, 17, 15, .58); color: var(--cream); }
+.round:active { background: rgba(23, 17, 15, .82); }
+symbol .on { opacity: var(--on, 1); } symbol .off { opacity: var(--off, 0); } .mute { --on: 0; --off: 1; }
+.plate { position: relative; display: block; min-width: 210px; padding: 0 34px; border: 3px solid var(--ink); border-radius: 13px; background: var(--gold); color: var(--ink); box-shadow: 0 6px 0 var(--red), 0 6px 0 3px var(--ink), 0 14px 22px rgba(23, 17, 15, .3); font: 400 30px/58px Shrikhand, serif; white-space: nowrap; overflow: hidden; }
+.plate::before, .plate::after { content: ""; position: absolute; top: 0; bottom: 0; width: 15px; background: repeating-linear-gradient(-45deg, var(--red) 0 8px, var(--cream) 8px 16px); border: solid var(--ink); border-width: 0 3px 0 0; left: 0; }
+.plate::after { left: auto; right: 0; border-width: 0 0 0 3px; }
+.plate { overflow: visible; } .plate::before { border-radius: 9px 0 0 9px; } .plate::after { border-radius: 0 9px 9px 0; }
+.plate:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--red), 0 1px 0 3px var(--ink), 0 5px 10px rgba(23, 17, 15, .3); }
+.line { min-height: 46px; padding: 0 16px; border-radius: 9px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .78); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.line:active { background: rgba(255, 255, 255, .2); }
+@media (hover: hover) { .plate:hover { background: #ffc844; } .line:hover { background: rgba(255, 255, 255, .13); } .round:hover { background: rgba(23, 17, 15, .74); } }
+
+/* ---- While driving ---- */
+#hud { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+[data-screen=drive] #hud { opacity: 1; visibility: visible; }
+#hud button { pointer-events: auto; }
+#tally { position: absolute; left: calc(var(--west) + var(--gap)); top: calc(var(--up) + 9px); text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink), 0 1px 5px rgba(23, 17, 15, .75); }
+#score { display: block; font-size: 34px; font-weight: 900; line-height: 38px; letter-spacing: -.01em; }
+#best { display: block; font-size: 14px; font-weight: 700; line-height: 17px; }
+#pauseButton { position: absolute; right: calc(var(--east) + 10px); top: calc(var(--up) + 10px); }
+#ahead { position: absolute; right: calc(var(--east) + 66px); top: calc(var(--up) + 13px); padding: 0 11px; height: 40px; border-width: 3px; border-radius: 9px; display: flex; align-items: baseline; gap: 7px; font-size: 16px; font-weight: 800; line-height: 35px; white-space: nowrap; }
+#ahead b { font-weight: 800; } #ahead i { font-style: normal; font-size: 13px; margin-left: -3px; }
+#speed { position: absolute; right: calc(var(--east) + 10px); top: calc(var(--up) + 66px); width: 62px; height: 62px; border-radius: 50%; background: #fff; border: 7px solid var(--red); color: var(--ink); text-align: center; box-shadow: 0 2px 10px rgba(23, 17, 15, .25); }
+#speed b { display: block; font-size: 21px; font-weight: 900; line-height: 20px; padding-top: 9px; letter-spacing: -.03em; } #speed span { display: block; font-size: 9.5px; font-weight: 800; line-height: 10px; }
+#streak { position: absolute; left: 50%; top: calc(var(--up) + 74px); width: 104px; margin-left: -52px; text-align: center; opacity: 0; transform: scale(.7); transition: opacity .2s, transform .2s; }
+#streak.on { opacity: 1; transform: none; }
+#streak b, #pops span { font: 400 46px/48px Shrikhand, serif; color: var(--gold); text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 2.5px 2.5px 0 var(--red), 3.5px 3.5px 0 var(--red), 4.5px 4.5px 0 var(--ink); }
+#streak b { display: block; } #streak.jump b { animation: jump .32s; }
+#streak i { display: block; height: 9px; margin: 3px 12px 0; border-radius: 5px; background: var(--ink); padding: 2px; } #streak em { display: block; height: 100%; border-radius: 3px; background: var(--gold); transform-origin: 0 50%; }
+@keyframes jump { 35% { transform: scale(1.28) rotate(-4deg); } }
+#pops span { position: absolute; left: 0; top: 0; white-space: pre; text-align: center; font-size: 27px; line-height: .98; opacity: 0; color: var(--cream); will-change: transform; }
+#pops span.near { color: var(--gold); font-size: 29px; } #pops span.between { color: #ff9dc4; font-size: 32px; } #pops span.plain { font: 900 21px/24px Overpass, sans-serif; text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink), 0 1px 3px var(--ink); }
+#arrival { position: absolute; left: 50%; top: calc(var(--up) + 136px); padding: 9px 22px 7px; text-align: center; font-size: 27px; font-weight: 800; line-height: 34px; white-space: nowrap; transform: translate(-50%, -10px) scale(.94); opacity: 0; visibility: hidden; transition: opacity .25s, transform .25s, visibility .25s; }
+#arrival.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); } #arrival small { display: block; font-size: 16px; line-height: 21px; color: #ffe08a; }
+#tip { position: absolute; left: 50%; top: calc(var(--up) + 144px); width: max-content; max-width: min(calc(100% - 28px), 330px); padding: 8px 15px 7px; border-radius: 11px; background: rgba(23, 17, 15, .8); text-align: center; text-wrap: balance; font-size: 16px; line-height: 21px; opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity .3s, transform .3s, visibility .3s; }
+#tip.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#horn { position: absolute; left: calc(var(--west) + 16px); bottom: calc(var(--down) + 22px); width: 74px; height: 74px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); color: var(--ink); box-shadow: 0 5px 0 var(--red), 0 5px 0 3px var(--ink); display: grid; place-items: center; touch-action: none; }
+#horn svg { width: 42px; height: 42px; margin-top: -10px; } #horn span { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; gap: 5px; } #horn span i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); } #horn span i.full { background: var(--ink); }
+#horn.empty { background: #cfb98a; } #horn:active, #horn.down { transform: translateY(4px); box-shadow: 0 1px 0 var(--red), 0 1px 0 3px var(--ink); } #horn.look { animation: look .5s 4; }
+@keyframes look { 50% { transform: scale(1.13); background: #ffd766; } }
+
+/* ---- The first screen: the title is painted on the truck in the picture ---- */
+#menu { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+[data-screen=menu] #menu { opacity: 1; visibility: visible; } #menu button { pointer-events: auto; }
+#corner { position: absolute; right: calc(var(--east) + 10px); top: calc(var(--up) + 10px); display: flex; gap: 8px; }
+#start { position: absolute; left: 50%; bottom: calc(var(--down) + 26px); width: min(calc(100% - 32px), 360px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#route { width: 100%; padding: 10px 18px 8px; font-size: 23px; font-weight: 800; line-height: 32px; } #ways p { display: flex; justify-content: space-between; gap: 16px; } #ways p span:last-child { white-space: nowrap; } #route small { display: block; font-size: 15px; line-height: 21px; color: #ffe08a; padding-top: 2px; }
+#drive { width: 100%; line-height: 64px; font-size: 34px; }
+#from { display: flex; align-items: center; justify-content: space-between; margin: -10px -18px 7px; border-bottom: 2px solid #fff; } #from p { font-size: 19px; line-height: 24px; color: #ffe08a; } #from button { width: 58px; height: 46px; display: grid; place-items: center; } #from button:active { background: rgba(255, 255, 255, .2); } #from button:disabled { opacity: .28; cursor: default; }
+
+/* ---- Panels ---- */
+.veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(23, 17, 15, .5); padding: calc(var(--up) + 12px) calc(var(--east) + 14px) calc(var(--down) + 12px) calc(var(--west) + 14px); overflow: auto; animation: come .22s; }
+@keyframes come { from { opacity: 0; } }
+.panel { width: min(100%, 390px); padding: 20px 20px 22px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 15px; animation: rise .32s cubic-bezier(.2, .9, .3, 1.1); }
+@keyframes rise { from { transform: translateY(28px); opacity: 0; } }
+.panel h2 { font: 400 34px/40px Shrikhand, serif; color: #fff; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.keys { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; line-height: 21px; } .keys dt { font-weight: 800; color: #ffe08a; } .keys dd { margin: 0; }
+#how ul { list-style: none; padding: 12px 0 0; width: 100%; line-height: 21px; display: grid; gap: 7px; border-top: 2px solid rgba(255, 255, 255, .35); }
+#over { background: linear-gradient(rgba(23, 17, 15, .1), rgba(23, 17, 15, .55)); } #over h2 { width: 100%; font: 800 25px/33px Overpass, "Mukta Signs", sans-serif; } #over h2 span { display: flex; justify-content: space-between; gap: 14px; } #over h2 span b { font-weight: 800; white-space: nowrap; }
+#total { width: 100%; text-align: center; border-top: 2px solid #fff; padding-top: 14px; } #total b { display: block; font: 900 56px/56px Overpass, sans-serif; letter-spacing: -.02em; } #total span { display: block; font-size: 16px; line-height: 22px; } #total span.new { font: 400 25px/30px Shrikhand, serif; color: var(--gold); }
+#facts { list-style: none; padding: 0; width: 100%; display: flex; justify-content: space-around; text-align: center; font-size: 14px; line-height: 17px; } #facts b { display: block; font-size: 23px; line-height: 27px; font-weight: 800; }
+#open { color: #ffe08a; text-align: center; font-weight: 700; } #open:empty { display: none; } .ends { display: grid; justify-items: center; gap: 19px; padding-top: 2px; }
+
+/* ---- Loading, trouble, and the blink between two drives ---- */
+#load { position: absolute; inset: 0; background: var(--blue); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; transition: opacity .45s, visibility .45s; }
+#load p { font: 400 clamp(54px, 17vw, 96px)/.98 Shrikhand, serif; text-align: center; color: var(--cream); text-shadow: 3px 3px 0 var(--red), 5px 5px 0 var(--red), 7px 7px 0 var(--ink); } #load i { width: min(230px, 60vw); height: 16px; border: 3px solid var(--ink); border-radius: 9px; background: var(--cream); overflow: hidden; } #load b { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--red) 0 9px, var(--gold) 9px 18px); transform-origin: 0 50%; transform: scaleX(.04); transition: transform .2s; }
+#game:not([data-screen=load]) #load { opacity: 0; visibility: hidden; }
+#sorry { position: absolute; inset: 0; background: var(--blue); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; font-size: 18px; } #sorry p { max-width: 24em; }
+#blink { position: absolute; inset: 0; background: #e9c79a; opacity: 0; pointer-events: none; transition: opacity .17s; } #blink.on { opacity: 1; }
+
+/* ---- Small and flat screens ---- */
+@media (max-width: 414px) { #ahead { font-size: 14px; padding: 0 8px; gap: 5px; } }
+@media (max-width: 374px) { #score { font-size: 27px; line-height: 32px; } .panel { padding: 16px 14px 20px; gap: 12px; } .line { padding: 0 12px; } #total b { font-size: 48px; line-height: 48px; } }
+@media (max-width: 339px) { #score { font-size: 23px; line-height: 28px; } #ahead { font-size: 12.5px; padding: 0 6px; gap: 4px; } #ahead i { font-size: 11px; } }
+@media (max-height: 620px) and (orientation: portrait) { #route { font-size: 20px; line-height: 27px; } #start { gap: 11px; bottom: calc(var(--down) + 18px); } #drive { line-height: 54px; font-size: 30px; } #streak { top: calc(var(--up) + 62px); } #tip, #arrival { top: calc(var(--up) + 134px); } #from { margin: -8px -14px 5px; } #route { padding: 8px 14px 6px; } #from p { font-size: 17px; } }
+@media (orientation: landscape) {
+  #start { left: auto; right: calc(var(--east) + 5vw); bottom: auto; top: 50%; transform: translateY(-50%); width: min(38vw, 390px); gap: 18px; }
+  #ahead { right: auto; left: 50%; transform: translateX(-50%); } #speed { top: calc(var(--up) + 10px); right: calc(var(--east) + 66px); } #streak { top: calc(var(--up) + 58px); }
+  /* messages stand on the left, beside the road and never over it */
+  #tip, #arrival { left: calc(var(--west) + var(--gap)); top: calc(var(--up) + 82px); transform: translateX(-12px); } #tip.on, #arrival.on { transform: none; } #tip { max-width: min(30vw, 330px); text-align: left; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #start { gap: 13px; } #route { font-size: 19px; line-height: 26px; padding: 7px 14px 5px; } #route small { font-size: 13.5px; line-height: 18px; } #drive { line-height: 52px; font-size: 28px; } #from { margin: -7px -14px 5px; } #from p { font-size: 17px; line-height: 21px; } #from button { height: 44px; width: 50px; }
+  #streak { top: calc(var(--up) + 56px); } #streak b { font-size: 36px; line-height: 38px; } #streak i { height: 8px; margin: 1px 20px 0; } #tip, #arrival { top: calc(var(--up) + 76px); } #tip { max-width: 27vw; font-size: 15px; line-height: 19px; } #arrival { font-size: 21px; line-height: 27px; padding: 6px 16px 4px; } #pops span.near { font-size: 21px; } #pops span.between { font-size: 23px; } #pops span.plain { font-size: 17px; line-height: 20px; }
+  .panel { width: min(100%, 660px); padding: 14px 20px 18px; gap: 11px; } .panel h2 { font-size: 27px; line-height: 31px; } .plate { line-height: 50px; font-size: 26px; }
+  #over .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; align-items: center; } #over h2 { grid-column: 1; font-size: 22px; line-height: 29px; } #total { grid-column: 2; grid-row: 1; border: 0; padding: 0; } #total b { font-size: 46px; line-height: 46px; } #facts, #open { grid-column: 1; } #over .ends { grid-column: 2; grid-row: 2 / span 2; gap: 15px; }
+  #how .panel, #pause .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; align-items: start; justify-items: center; } #how h2, #pause h2 { grid-column: 1 / -1; } .keys { font-size: 14.5px; line-height: 19px; gap: 5px 12px; } #how .keys { grid-row: 2 / span 2; } #how ul { border: 0; padding: 0; font-size: 14.5px; line-height: 19px; } #pause .keys { grid-row: 2 / span 2; } #pause .row { margin-top: 5px; }
+}
+@media (orientation: landscape) and (max-height: 345px) { #start { width: 43vw; right: calc(var(--east) + 2.5vw); } #from button { width: 44px; } #tip { max-width: 31vw; font-size: 14px; line-height: 18px; } #arrival { font-size: 17px; line-height: 22px; padding: 5px 12px 3px; } .line { min-height: 44px; padding: 0 11px; font-size: 14.5px; } .panel { padding: 10px 16px 14px; gap: 8px; } #speed { width: 54px; height: 54px; border-width: 6px; } #speed b { font-size: 18px; line-height: 17px; padding-top: 8px; } }
+@media (min-width: 900px) and (min-height: 620px) { #score { font-size: 44px; line-height: 48px; } #best { font-size: 16px; line-height: 20px; } #ahead { font-size: 21px; height: 50px; line-height: 45px; padding: 0 16px; } #ahead i { font-size: 16px; } #speed { width: 82px; height: 82px; border-width: 9px; } #speed b { font-size: 29px; line-height: 27px; padding-top: 12px; } #speed span { font-size: 12px; line-height: 13px; } #streak { top: calc(var(--up) + 80px); transform-origin: 50% 0; } #streak b { font-size: 60px; line-height: 62px; } #tip { font-size: 18px; line-height: 24px; } #arrival { font-size: 36px; line-height: 44px; padding: 12px 30px 9px; } #arrival small { font-size: 20px; line-height: 26px; } #route { font-size: 28px; line-height: 40px; padding: 14px 24px 11px; } #from { margin: -14px -24px 10px; } #from p { font-size: 22px; } #from button { height: 56px; width: 66px; } #route small { font-size: 17px; line-height: 24px; } #drive { font-size: 42px; line-height: 78px; } }
+@media (min-width: 900px) and (min-height: 620px) and (orientation: portrait) { #tip, #arrival { top: calc(var(--up) + 172px); } }
+@media (min-width: 900px) and (min-height: 620px) and (orientation: landscape) { #tip, #arrival { top: calc(var(--up) + 96px); } }
+@media (prefers-reduced-motion: reduce) { .veil, .panel, #streak.jump b, #horn.look { animation: none; } #streak, #tip, #arrival { transition: opacity .2s, visibility .2s; } }

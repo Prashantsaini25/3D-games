@@ -125,14 +125,18 @@ dd { font-weight: 800; font-size: 25px; line-height: 1.15; font-variant-numeric:
   .snacks { gap: 10px; font-size: 18px; }
   .snacks img { width: 26px; height: 26px; }
   .keys { font-size: 15px; gap: 7px 16px; padding-inline: 12px; }
-  #hint { font-size: 20px; }
   .stall { width: calc(100% - 20px); padding-inline: 18px; }
 }
 @media (max-width: 600px) and (max-aspect-ratio: 149/100) {
-  #shout { top: 24%; }                      
-  .lesson #shout { top: max(12%, 96px); }   
-  .timed #shout { top: 137px; }             
-  .timed #hint { top: max(25%, 190px); }
+  #shout { top: 24%; }
+}
+@media (max-width: 600px) and (max-aspect-ratio: 149/100), (pointer: coarse) and (max-aspect-ratio: 149/100), (pointer: coarse) and (min-height: 561px) {
+  #hud { --under: calc(max(16px, env(safe-area-inset-top)) + 92px); }
+  #hint { top: var(--under); gap: 12px; padding: 5px 13px 4px 8px; border-radius: 14px; font-size: clamp(15px, 4.6vw, 20px); box-shadow: 0 0 0 3px var(--red), 0 5px 0 3px rgba(90, 15, 26, .8); }
+  #hint svg { width: 28px; height: 28px; }
+  .lesson #shout { top: max(24%, var(--under) + 54px); }
+  .timed #hint { top: calc(var(--under) + 32px); }
+  .timed #shout { top: calc(var(--under) + 80px); font-size: 24px; }
 }
 @media (max-width: 1150px) and (max-aspect-ratio: 23/20) {     
   [data-screen=over] #over { justify-content: flex-start; padding-top: 74px; background: linear-gradient(rgba(60, 10, 20, .5) 50%, rgba(60, 10, 20, 0) 80%); }
@@ -157,7 +161,7 @@ dd { font-weight: 800; font-size: 25px; line-height: 1.15; font-variant-numeric:
   [data-screen=menu] #menu { justify-content: center; align-items: flex-end; gap: 14px; padding-right: clamp(20px, 5vw, 90px); }
   .title, .launch { width: min(430px, 52%); }
   .keys { gap: 5px 16px; font-size: 15px; }
-  #hint { top: max(14px, env(safe-area-inset-top)); left: clamp(78px + var(--pill), 100vw - 570px, 225px); right: 225px; width: fit-content; max-width: none; margin-inline: auto; transform: none; gap: 8px; padding: 4px 18px 4px 8px; font-size: 18px; }
+  #hint { top: max(14px, env(safe-area-inset-top)); left: clamp(78px + var(--pill), 100vw - 570px, 225px); right: 225px; width: fit-content; max-width: none; margin-inline: auto; transform: none; gap: 12px; padding: 4px 16px 4px 8px; font-size: clamp(15px, 2.2vw, 18px); }
   #hint svg { width: 34px; height: 34px; }
   #shout { font-size: clamp(30px, 6.2vw, 58px); }
   .lesson #shout { top: max(72px, env(safe-area-inset-top) + 58px); font-size: 32px; }
